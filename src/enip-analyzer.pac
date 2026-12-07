@@ -442,10 +442,19 @@ refine flow ENIP_Flow += {
         %{
             if ( ::get_attribute_list_request )
             {
-                string attribute_ids = zeek::util::fmt("%d",${data.attribute_list[0]});
 
-                for(uint8 i=1; i<${data.attribute_count};i++)
-                    attribute_ids += zeek::util::fmt(",%d",${data.attribute_list[i]});
+                const auto& attr_list = *${data.attribute_list};
+                if (attr_list.empty() )
+                {
+                    return true;
+                }
+
+                string attribute_ids = zeek::util::fmt("%d", attr_list[0]);
+
+                for(uint16 i=1; i<attr_list.size();i++)
+                {
+                    attribute_ids += zeek::util::fmt(",%d", attr_list[i]);
+                }
 
                 zeek::BifEvent::enqueue_get_attribute_list_request(connection()->zeek_analyzer(),
                                                                    connection()->zeek_analyzer()->Conn(),
